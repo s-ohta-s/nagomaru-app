@@ -1,0 +1,325 @@
+// アプリで使うデータをまとめたファイルです。
+// キャラクター名・バス停の位置・時刻表はデモ用のサンプルです。
+// 本番で使うときは、ここを正しい内容に書きかえてください。
+
+export type RouteId = 'junkan' | 'futami' | 'haneji';
+
+export type Character = {
+  id: string;
+  name: string;
+  image: string;
+  short: string;
+  description: string;
+  likes: string;
+  stopId: string;
+};
+
+/** 図鑑の全体数（まだ絵がないキャラも含めた数） */
+export const TOTAL_CHARACTERS = 10;
+
+export const characters: Character[] = [
+  {
+    id: 'nagomaru',
+    name: 'なごまるくん',
+    image: '/character-bus.webp',
+    short: '名護のまちを走る\nみんなのコミュニティバス!',
+    description: '名護市のみんなをつなぐ\n元気なコミュニティバス!\nみんなと一緒に、\nいろんな場所へおでかけするよ♪',
+    likes: '沖縄の海・バスに乗ること!',
+    stopId: 'terminal',
+  },
+  {
+    id: 'shisa',
+    name: 'シーサーくん',
+    image: '/character-shisa.webp',
+    short: '名護の守り神!\nいつもみんなのことを見守っているよ!',
+    description: '名護の守り神!\nバス停のそばで、\nいつもみんなのことを見守っているよ!',
+    likes: 'おひさま・みんなの笑顔!',
+    stopId: 'shiyakusho',
+  },
+  {
+    id: 'hibi',
+    name: 'ハイビーちゃん',
+    image: '/character-pink.webp',
+    short: 'ハイビスカスがだいすきな\nのんびりやさん!',
+    description: 'あたまのハイビスカスがトレードマーク。\nバスの窓から見える花を\nながめるのがだいすき!',
+    likes: 'お花・おさんぽ!',
+    stopId: 'haneji',
+  },
+  {
+    id: 'pine',
+    name: 'パインくん',
+    image: '/character-pineapple.webp',
+    short: 'あまずっぱい元気を\nみんなにおすそわけ!',
+    description: '名護のパイナップル畑うまれ。\nあまずっぱい元気で、\nバスの旅をもりあげるよ!',
+    likes: 'パイナップル・ドライブ!',
+    stopId: 'futami',
+  },
+];
+
+export const characterById = (id: string) => characters.find((c) => c.id === id);
+
+/** QRコードの中身。「nagomaru:キャラID」の形にしています。 */
+export const QR_PREFIX = 'nagomaru:';
+export const qrTextFor = (characterId: string) => `${QR_PREFIX}${characterId}`;
+export const characterFromQr = (text: string) =>
+  text.startsWith(QR_PREFIX) ? characterById(text.slice(QR_PREFIX.length).trim()) : undefined;
+
+export type Stop = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  routes: RouteId[];
+};
+
+// ※ 位置はおおよその場所です（デモ用）。
+export const stops: Stop[] = [
+  { id: 'terminal', name: '名護バスターミナル', lat: 26.5868, lng: 127.9655, routes: ['junkan', 'futami', 'haneji'] },
+  { id: 'mori', name: '21世紀の森公園前', lat: 26.5876, lng: 127.9742, routes: ['junkan'] },
+  { id: 'shiyakusho', name: '名護市役所前', lat: 26.5916, lng: 127.9774, routes: ['junkan', 'futami', 'haneji'] },
+  { id: 'jujiro', name: '名護十字路', lat: 26.5893, lng: 127.9853, routes: ['junkan', 'futami'] },
+  { id: 'nangusuku', name: '名護城入口', lat: 26.5906, lng: 127.9897, routes: ['junkan'] },
+  { id: 'byoin', name: '北部病院前', lat: 26.5968, lng: 127.9765, routes: ['junkan', 'haneji'] },
+  { id: 'biimata', name: '為又', lat: 26.6128, lng: 127.9695, routes: ['haneji'] },
+  { id: 'meio', name: '名桜大学入口', lat: 26.6238, lng: 127.9738, routes: ['haneji'] },
+  { id: 'haneji', name: '羽地', lat: 26.6372, lng: 128.0118, routes: ['haneji'] },
+  { id: 'makiya', name: '真喜屋', lat: 26.6481, lng: 128.0216, routes: ['haneji'] },
+  { id: 'yagaji', name: '屋我地', lat: 26.6642, lng: 128.0065, routes: ['haneji'] },
+  { id: 'futami', name: '二見入口', lat: 26.5583, lng: 128.0398, routes: ['futami'] },
+  { id: 'oura', name: '大浦', lat: 26.5545, lng: 128.0452, routes: ['futami'] },
+  { id: 'sedake', name: '瀬嵩', lat: 26.5562, lng: 128.0558, routes: ['futami'] },
+  { id: 'kayo', name: '嘉陽', lat: 26.5612, lng: 128.0905, routes: ['futami'] },
+];
+
+export const stopById = (id: string) => stops.find((s) => s.id === id);
+
+export type Spot = { name: string; text: string; stopId: string };
+
+export type Route = {
+  id: RouteId;
+  name: string;
+  color: string;
+  image: string;
+  summary: string;
+  description: string;
+  /** バス停IDと、始発からの所要時間（分） */
+  stops: { stopId: string; minutes: number }[];
+  weekday: string[];
+  holiday: string[];
+  spots: Spot[];
+};
+
+/** 始発の発車時刻を、一定の間かくで作ります（サンプル用）。 */
+const makeTimes = (firstHour: number, lastHour: number, everyMinutes: number, startMinute = 0) => {
+  const times: string[] = [];
+  for (let t = firstHour * 60 + startMinute; t <= lastHour * 60; t += everyMinutes) {
+    times.push(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+  }
+  return times;
+};
+
+export const routes: Route[] = [
+  {
+    id: 'junkan',
+    name: '循環線',
+    color: '#276bb2',
+    image: '/nagomaru-bus.webp',
+    summary: '名護市内をぐるっと一周!\n市街地の移動に便利な路線です。',
+    description: '名護バスターミナルから市役所・名護十字路をまわって、市街地をぐるっと一周します。お買い物や通院に便利です。',
+    stops: [
+      { stopId: 'terminal', minutes: 0 },
+      { stopId: 'mori', minutes: 4 },
+      { stopId: 'shiyakusho', minutes: 8 },
+      { stopId: 'jujiro', minutes: 12 },
+      { stopId: 'nangusuku', minutes: 15 },
+      { stopId: 'byoin', minutes: 22 },
+      { stopId: 'terminal', minutes: 30 },
+    ],
+    weekday: makeTimes(7, 18, 40),
+    holiday: makeTimes(8, 17, 60),
+    spots: [
+      { name: '21世紀の森公園', text: '海のそばの広い公園。ビーチや野球場があります。', stopId: 'mori' },
+      { name: '名護城公園', text: '桜の名所。展望台から名護のまちを見わたせます。', stopId: 'nangusuku' },
+      { name: 'ひんぷんガジュマル', text: '名護のシンボルの大きなガジュマルの木。', stopId: 'jujiro' },
+    ],
+  },
+  {
+    id: 'futami',
+    name: '二見以北線',
+    color: '#1f9aa5',
+    image: '/nagomaru-bus-cute.webp',
+    summary: '二見・瀬嵩方面へ行ける\n便利な路線です。',
+    description: '市街地から東海岸の二見・大浦・瀬嵩・嘉陽方面へ向かう路線です。東海岸の静かな海を楽しめます。',
+    stops: [
+      { stopId: 'terminal', minutes: 0 },
+      { stopId: 'shiyakusho', minutes: 8 },
+      { stopId: 'jujiro', minutes: 12 },
+      { stopId: 'futami', minutes: 30 },
+      { stopId: 'oura', minutes: 34 },
+      { stopId: 'sedake', minutes: 38 },
+      { stopId: 'kayo', minutes: 50 },
+    ],
+    weekday: makeTimes(7, 18, 90, 10),
+    holiday: makeTimes(8, 17, 120, 10),
+    spots: [
+      { name: 'わんさか大浦パーク', text: '地元の野菜やおみやげがそろう交流施設。', stopId: 'oura' },
+      { name: '大浦湾', text: 'マングローブとサンゴの海。カヌー体験も人気。', stopId: 'oura' },
+      { name: '嘉陽の海', text: 'ウミガメが来る静かなビーチ。', stopId: 'kayo' },
+    ],
+  },
+  {
+    id: 'haneji',
+    name: '羽地・屋我地線',
+    color: '#7a5bc0',
+    image: '/nagomaru-bus-neutral.webp',
+    summary: '羽地・屋我地方面へ行ける\n自然豊かな路線です。',
+    description: '市街地から為又・名桜大学を通り、羽地・真喜屋・屋我地島へ向かう路線です。田んぼと海の景色が広がります。',
+    stops: [
+      { stopId: 'terminal', minutes: 0 },
+      { stopId: 'shiyakusho', minutes: 8 },
+      { stopId: 'byoin', minutes: 12 },
+      { stopId: 'biimata', minutes: 18 },
+      { stopId: 'meio', minutes: 23 },
+      { stopId: 'haneji', minutes: 33 },
+      { stopId: 'makiya', minutes: 38 },
+      { stopId: 'yagaji', minutes: 46 },
+    ],
+    weekday: makeTimes(7, 18, 80, 20),
+    holiday: makeTimes(8, 17, 120, 20),
+    spots: [
+      { name: '羽地内海', text: '島々がうかぶ、おだやかな内海の景色。', stopId: 'haneji' },
+      { name: '屋我地島', text: '橋でわたれる島。サイクリングにもぴったり。', stopId: 'yagaji' },
+      { name: '羽地ダム', text: '春は鯉のぼり祭りでにぎわいます。', stopId: 'haneji' },
+    ],
+  },
+];
+
+export const routeById = (id: RouteId) => routes.find((r) => r.id === id)!;
+
+// ---------- アンケート ----------
+
+export type Question = { id: string; text: string; options: string[] };
+export type Survey = { id: 'app' | 'bus'; title: string; lead: string; questions: Question[] };
+
+const FIVE_STEPS = ['とても良い', '良い', '普通', 'あまり良くない', '良くない'];
+
+export const surveys: Survey[] = [
+  {
+    id: 'app',
+    title: 'アプリについて',
+    lead: 'なごまるアプリの感想を教えてください。',
+    questions: [
+      { id: 'app1', text: 'なごまるのアプリについてどう思いますか?', options: FIVE_STEPS },
+      { id: 'app2', text: 'アプリの中でいちばん気に入った機能は?', options: ['キャラ図鑑', 'マップ', 'みんなの投稿', 'バス情報'] },
+      { id: 'app3', text: 'このアプリをまた使いたいですか?', options: ['はい', 'いいえ'] },
+    ],
+  },
+  {
+    id: 'bus',
+    title: 'なごまるバスについて',
+    lead: '名護コミュニティバス「なごまる」について教えてください。',
+    questions: [
+      { id: 'bus1', text: 'なごまるの乗り心地はいかがでしたか?', options: FIVE_STEPS },
+      { id: 'bus2', text: 'なごまるをどのくらい利用しますか?', options: ['ほぼ毎日', '週に数回', '月に数回', 'ほとんど利用しない'] },
+      { id: 'bus3', text: '名護コミュニティバスをもっと利用したいですか?', options: ['はい', 'いいえ'] },
+    ],
+  },
+];
+
+// ---------- みんなの投稿 ----------
+
+export type Stamp = { src: string; x: number; y: number };
+
+export type Post = {
+  id: string;
+  author: string;
+  src: string;
+  caption: string;
+  likes: number;
+  comments: number;
+  createdAt: number;
+  recommended?: boolean;
+  /** CSSのfilter（フィルターの種類） */
+  filter?: string;
+  /** 明るさ（100がふつう） */
+  brightness?: number;
+  /** 写真の形。例: '1 / 1' */
+  aspect?: string;
+  /** 透明な背景のイラストを全体表示するとき */
+  contain?: boolean;
+  stamps?: Stamp[];
+  mine?: boolean;
+};
+
+const DAY = 24 * 60 * 60 * 1000;
+const BASE = Date.UTC(2026, 10, 30);
+
+export const samplePosts: Post[] = [
+  {
+    id: 'sample-1',
+    author: 'なごまる好きさん',
+    src: '/nago-scenery.webp',
+    caption: 'バスの窓から見える名護の海がきれい!',
+    likes: 128,
+    comments: 12,
+    createdAt: BASE - DAY * 1,
+    recommended: true,
+    aspect: '4 / 3',
+  },
+  {
+    id: 'sample-2',
+    author: 'はなさんぽさん',
+    src: '/hibiscus-real.webp',
+    caption: 'バス停のそばでハイビスカスを見つけたよ。',
+    likes: 87,
+    comments: 5,
+    createdAt: BASE - DAY * 2,
+    aspect: '4 / 3',
+    contain: true,
+  },
+  {
+    id: 'sample-3',
+    author: 'バスたび部さん',
+    src: '/nagomaru-bus.webp',
+    caption: '今日もなごまるでおでかけ!',
+    likes: 64,
+    comments: 8,
+    createdAt: BASE - DAY * 4,
+    recommended: true,
+    aspect: '4 / 3',
+    contain: true,
+  },
+  {
+    id: 'sample-4',
+    author: 'やんばるっ子さん',
+    src: '/nagomaru-bus-cute.webp',
+    caption: '羽地・屋我地線に乗って屋我地島まで行ってきました。',
+    likes: 41,
+    comments: 3,
+    createdAt: BASE - DAY * 6,
+    aspect: '4 / 3',
+    contain: true,
+  },
+];
+
+export const photoFilters = [
+  { id: 'none', label: 'なし', css: 'none' },
+  { id: 'vivid', label: 'あざやか', css: 'saturate(1.45) contrast(1.06)' },
+  { id: 'warm', label: 'あたたか', css: 'sepia(0.32) saturate(1.3)' },
+  { id: 'cool', label: 'すずしい', css: 'hue-rotate(-14deg) saturate(1.12)' },
+  { id: 'mono', label: 'モノクロ', css: 'grayscale(1)' },
+];
+
+export const aspectOptions = [
+  { id: 'wide', label: 'よこ長', value: '4 / 3' },
+  { id: 'square', label: '正方形', value: '1 / 1' },
+  { id: 'tall', label: 'たて長', value: '3 / 4' },
+];
+
+export const stampImages = [
+  '/hibiscus-f19ca6.webp',
+  '/character-bus.webp',
+  '/character-shisa.webp',
+  '/character-pink.webp',
+  '/character-pineapple.webp',
+];
