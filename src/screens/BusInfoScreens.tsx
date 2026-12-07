@@ -45,8 +45,20 @@ type DetailProps = {
 export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const route = routeById(routeId);
   const [day, setDay] = useState<'weekday' | 'holiday'>('weekday');
+  const [stopIdx, setStopIdx] = useState(0);
   const times = day === 'weekday' ? route.weekday : route.holiday;
-  const firstStop = stopById(route.stops[0].stopId);
+
+  const uniqueStops = route.stops.filter(
+    (item, index) => route.stops.findIndex((other) => other.stopId === item.stopId) === index,
+  );
+  const selectedStop = uniqueStops[Math.min(stopIdx, uniqueStops.length - 1)];
+  const shiftTime = (time: string, add: number) => {
+    const [h, m] = time.split(':').map(Number);
+    const total = h * 60 + m + add;
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  };
+  const stopTimes = times.map((time) => shiftTime(time, selectedStop.minutes));
+  const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
 
   return (
     <div className="inner-screen route-screen">
@@ -62,7 +74,24 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
           <button className={day === 'weekday' ? 'active' : ''} onClick={() => setDay('weekday')}>平日</button>
           <button className={day === 'holiday' ? 'active' : ''} onClick={() => setDay('holiday')}>土日・祝日</button>
         </div>
-        <p className="route-caption">{firstStop?.name} 発車時刻</p>
+        <div className="stop-picker" role="tablist" aria-label="停車地を選択">
+          {uniqueStops.map((item, index) => {
+            const isActive = index === Math.min(stopIdx, uniqueStops.length - 1);
+            return (
+              <button
+                key={item.stopId}
+                role="tab"
+                aria-selected={isActive}
+                className={isActive ? 'active' : ''}
+                style={isActive ? { background: route.color } : undefined}
+                onClick={() => setStopIdx(index)}
+              >
+                {stopById(item.stopId)?.name}
+              </button>
+            );
+          })}
+        </div>
+        <p className="route-caption">{selectedStopName} 発車時刻</p>
         <div className="time-chips">
           {times.map((time) => <span key={time}>{time}</span>)}
         </div>
