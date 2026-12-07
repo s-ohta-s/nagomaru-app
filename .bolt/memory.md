@@ -2,25 +2,28 @@
 
 ## Product intent & audience
 
-- Vite + React project; exact product purpose not yet evident from conversation.
-- User communicates in Japanese; responses should be in Japanese.
+- 「なごまるバス」の情報提供アプリ（Vite + React）。路線情報・時刻表の閲覧が中心。
+- 対象路線：循環線、二見以北線、羽路・屋我地線。各路線に詳細画面があり、平日/土日祝の切り替えバー付き時刻表を表示。
+- 主な利用者は名護バスターミナルを拠点とするバス利用者と思われる。
 
 ## Brand personality & voice
 
-- User benefits from clear, plain-language explanations of technical errors (causes + resolution), avoiding jargon-heavy replies.
+- 日本語での対応が必要。技術的な説明は平易な言葉で、原因と解決策をセットで伝えると効果的。
 
 ## Visual design & UX direction
 
-- No design, styling, or UI patterns established yet.
+- 路線ごとに固有のカラーがあり、UIの選択状態やアクセントに使用される。
+- 時刻表画面の構成：見出し「時刻表」→ 平日/土日祝切り替えバー → 停車地選択バー（路線のバス停がボタンで並ぶ）→ 時刻表本体。
+- 停車地ボタンは選択で路線カラーに変わり、時刻表がそのバス停の発車時刻に切り替わる。初期選択は先頭のバス停（名護バスターミナル）。
+- 発車時刻は「始発時刻＋乗車時間」で計算して表示する実装。
 
 ## Decisions, constraints & rationale
 
-- A production build previously failed because Vite and its React plugin were missing/incompletely installed (folder present but contents partially missing).
-- Resolution: reinstalled dependencies and reran the build successfully. No code changes were needed.
-- Treat dependency installation issues as a known recurring risk for this project; verify package integrity if similar build errors reappear.
+- 時刻はデモ用サンプル時刻に基づく計算値であり、実際のダイヤではない旨をユーザーに明示済み。正確なダイヤ取得が今後の課題。
+- 過去に node_modules 不完全による Vite ビルド失敗が発生。依存関係の再インストールで解消。同様のビルドエラー時はパッケージ整合性を疑うこと。
 
 ## Open questions & assumptions
 
-- Product features, target audience, and app scope are still unknown.
-- No `.bolt/prompt` instructions provided yet.
-- Assumption: project is standard Vite + React scaffolding until more context is gathered.
+- 実際のバスダイヤ（正確な時刻表データ）は未反映。データソースの提供有無は未確認。
+- 各路線の全バス停リスト・乗車時間の正確性は推定値の可能性あり。
+- `.bolt/prompt` の指示は未提供。
