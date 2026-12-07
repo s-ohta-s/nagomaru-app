@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { ChevronLeft, ChevronRight, Clock, MapPin, Star } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, MapPin, Star } from 'lucide-react';
 import { ScreenHeader } from '../components';
 import { routeById, routes, stopById, type RouteId } from '../data';
 
@@ -46,6 +46,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const route = routeById(routeId);
   const [day, setDay] = useState<'weekday' | 'holiday'>('weekday');
   const [stopIdx, setStopIdx] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const times = day === 'weekday' ? route.weekday : route.holiday;
 
   const uniqueStops = route.stops.filter(
@@ -74,22 +75,37 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
           <button className={day === 'weekday' ? 'active' : ''} onClick={() => setDay('weekday')}>平日</button>
           <button className={day === 'holiday' ? 'active' : ''} onClick={() => setDay('holiday')}>土日・祝日</button>
         </div>
-        <div className="stop-picker" role="tablist" aria-label="停車地を選択">
-          {uniqueStops.map((item, index) => {
-            const isActive = index === Math.min(stopIdx, uniqueStops.length - 1);
-            return (
-              <button
-                key={item.stopId}
-                role="tab"
-                aria-selected={isActive}
-                className={isActive ? 'active' : ''}
-                style={isActive ? { background: route.color } : undefined}
-                onClick={() => setStopIdx(index)}
-              >
-                {stopById(item.stopId)?.name}
-              </button>
-            );
-          })}
+        <div className={`stop-picker${pickerOpen ? ' open' : ''}`}>
+          <button
+            className="stop-picker-toggle"
+            aria-expanded={pickerOpen}
+            style={{ background: route.color }}
+            onClick={() => setPickerOpen((open) => !open)}
+          >
+            <MapPin size={14} />
+            <span>{selectedStopName}</span>
+            <ChevronDown size={16} className="stop-picker-caret" />
+          </button>
+          <div className="stop-picker-list" role="tablist" aria-label="停車地を選択">
+            {uniqueStops.map((item, index) => {
+              const isActive = index === Math.min(stopIdx, uniqueStops.length - 1);
+              return (
+                <button
+                  key={item.stopId}
+                  role="tab"
+                  aria-selected={isActive}
+                  className={isActive ? 'active' : ''}
+                  style={isActive ? { background: route.color } : undefined}
+                  onClick={() => {
+                    setStopIdx(index);
+                    setPickerOpen(false);
+                  }}
+                >
+                  {stopById(item.stopId)?.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <p className="route-caption">{selectedStopName} 発車時刻</p>
         <div className="time-chips">

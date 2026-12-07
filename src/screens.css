@@ -141,9 +141,15 @@ html, body, #root { height: 100%; }
 .route-section { margin: 18px 20px 0; padding: 16px 16px 14px; border-radius: 22px; background: rgba(255,255,255,.92); box-shadow: 0 3px 8px rgba(46,111,150,.08); }
 .route-section h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: #17477e; font-family: 'Kosugi Maru', sans-serif; font-size: 17px; }
 .route-section .segmented { margin: 0 0 12px; }
-.stop-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-.stop-picker button { padding: 7px 12px; border: 2px solid #b7d7ec; border-radius: 20px; color: #236497; background: #fff; font-size: 12px; font-weight: 700; transition: border-color .2s, color .2s, background .2s; }
-.stop-picker button.active { border-color: transparent; color: #fff; }
+.stop-picker { position: relative; margin: 0 0 12px; }
+.stop-picker-toggle { display: flex; align-items: center; gap: 7px; width: 100%; max-width: 220px; padding: 8px 12px; border: 2px solid transparent; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 700; }
+.stop-picker-toggle span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.stop-picker-caret { transition: transform .2s; }
+.stop-picker.open .stop-picker-caret { transform: rotate(180deg); }
+.stop-picker-list { position: absolute; z-index: 5; left: 0; right: 0; display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 5px 14px rgba(18,53,107,.2); }
+.stop-picker.open .stop-picker-list { display: flex; }
+.stop-picker-list button { padding: 7px 12px; border: 2px solid #b7d7ec; border-radius: 20px; color: #236497; background: #fff; font-size: 12px; font-weight: 700; transition: border-color .2s, color .2s, background .2s; }
+.stop-picker-list button.active { border-color: transparent; color: #fff; }
 .route-caption { margin: 0 0 8px; color: #4f7da6; font-size: 12px; font-weight: 700; }
 .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .time-chips span { padding: 7px 0; border-radius: 10px; color: #17477e; background: #e6f3fb; font-size: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
