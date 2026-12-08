@@ -53,12 +53,10 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
     (item, index) => route.stops.findIndex((other) => other.stopId === item.stopId) === index,
   );
   const selectedStop = uniqueStops[Math.min(stopIdx, uniqueStops.length - 1)];
-  const shiftTime = (time: string, add: number) => {
-    const [h, m] = time.split(':').map(Number);
-    const total = h * 60 + m + add;
-    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
-  };
-  const stopTimes = times.map((time) => shiftTime(time, selectedStop.minutes));
+  const selectedPos = route.stops.findIndex((item) => item.stopId === selectedStop.stopId);
+  const stopTimes = route.timetable
+    ? route.timetable[selectedPos] ?? []
+    : times.map((time) => shiftTime(time, selectedStop.minutes));
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
 
   return (
@@ -109,9 +107,11 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
         </div>
         <p className="route-caption">{selectedStopName} 発車時刻</p>
         <div className="time-chips">
-          {times.map((time) => <span key={time}>{time}</span>)}
+          {stopTimes.map((time) => <span key={time}>{time}</span>)}
         </div>
-        <p className="route-sample-note">※ 時刻はデモ用のサンプルです</p>
+        {route.timetable
+          ? null
+          : <p className="route-sample-note">※ 時刻はデモ用のサンプルです</p>}
       </section>
 
       <section className="route-section">

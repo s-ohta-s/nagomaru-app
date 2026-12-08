@@ -79,7 +79,7 @@ export const stops: Stop[] = [
   { id: 'shiyakusho', name: '名護市役所前', lat: 26.5916, lng: 127.9774, routes: ['junkan', 'futami', 'haneji'] },
   { id: 'jujiro', name: '名護十字路', lat: 26.5893, lng: 127.9853, routes: ['junkan', 'futami'] },
   { id: 'nangusuku', name: '名護城入口', lat: 26.5906, lng: 127.9897, routes: ['junkan'] },
-  { id: 'byoin', name: '北部病院前', lat: 26.5968, lng: 127.9765, routes: ['junkan', 'haneji'] },
+  { id: 'byoin', name: '県立北部病院前', lat: 26.5968, lng: 127.9765, routes: ['junkan', 'haneji'] },
   { id: 'biimata', name: '為又', lat: 26.6128, lng: 127.9695, routes: ['haneji'] },
   { id: 'meio', name: '名桜大学入口', lat: 26.6238, lng: 127.9738, routes: ['haneji'] },
   { id: 'haneji', name: '羽地', lat: 26.6372, lng: 128.0118, routes: ['haneji'] },
@@ -89,6 +89,21 @@ export const stops: Stop[] = [
   { id: 'oura', name: '大浦', lat: 26.5545, lng: 128.0452, routes: ['futami'] },
   { id: 'sedake', name: '瀬嵩', lat: 26.5562, lng: 128.0558, routes: ['futami'] },
   { id: 'kayo', name: '嘉陽', lat: 26.5612, lng: 128.0905, routes: ['futami'] },
+  // ※ 循環線右回りのバス停（位置はおおよそ）。
+  { id: 'haona', name: 'はい菜！やんばる市場', lat: 26.5856, lng: 127.9679, routes: ['junkan'] },
+  { id: 'toshokan', name: '名護市立中央図書館', lat: 26.5919, lng: 127.9800, routes: ['junkan'] },
+  { id: 'daini-namachiki', name: '第二名座喜原', lat: 26.5938, lng: 127.9835, routes: ['junkan'] },
+  { id: 'yanagi', name: '柳児童公園', lat: 26.5987, lng: 127.9887, routes: ['junkan'] },
+  { id: 'ion', name: 'イオン', lat: 26.6036, lng: 127.9947, routes: ['junkan'] },
+  { id: 'koko-higashi', name: '名護高校東', lat: 26.6069, lng: 127.9980, routes: ['junkan'] },
+  { id: 'hakubutsukan', name: '名護博物館', lat: 26.5921, lng: 127.9929, routes: ['junkan'] },
+  { id: 'bg', name: 'B&G海洋センター', lat: 26.5966, lng: 127.9947, routes: ['junkan'] },
+  { id: 'nakaku', name: '中区', lat: 26.5997, lng: 127.9834, routes: ['junkan'] },
+  { id: 'kanko', name: '名護市観光情報センター', lat: 26.5887, lng: 127.9862, routes: ['junkan'] },
+  { id: 'shiro-jujiro', name: '城十字路', lat: 26.5899, lng: 127.9869, routes: ['junkan'] },
+  { id: 'yaku-kita', name: '名護市役所北口', lat: 26.5923, lng: 127.9762, routes: ['junkan'] },
+  { id: 'kaikan', name: '名護市民会館', lat: 26.5943, lng: 127.9748, routes: ['junkan'] },
+  { id: 'miyazato', name: '第一宮里（コープなご）', lat: 26.6003, lng: 127.9718, routes: ['junkan'] },
 ];
 
 export const stopById = (id: string) => stops.find((s) => s.id === id);
@@ -104,6 +119,8 @@ export type Route = {
   description: string;
   /** バス停IDと、始発からの所要時間（分） */
   stops: { stopId: string; minutes: number }[];
+  /** 各バス停の発車時刻の実ダイヤ（stops と同じ順）。無い路線は始発時刻からの計算値を出す */
+  timetable?: string[][];
   weekday: string[];
   holiday: string[];
   spots: Spot[];
@@ -125,18 +142,49 @@ export const routes: Route[] = [
     color: '#276bb2',
     image: '/nagomaru-bus.webp',
     summary: '名護市内をぐるっと一周!\n市街地の移動に便利な路線です。',
-    description: '名護バスターミナルから市役所・名護十字路をまわって、市街地をぐるっと一周します。お買い物や通院に便利です。',
+    description: '名護バスターミナルから右回りで市役所・名護十字路をまわって、市街地をぐるっと一周します。お買い物や通院に便利です。',
     stops: [
       { stopId: 'terminal', minutes: 0 },
-      { stopId: 'mori', minutes: 4 },
-      { stopId: 'shiyakusho', minutes: 8 },
-      { stopId: 'jujiro', minutes: 12 },
-      { stopId: 'nangusuku', minutes: 15 },
-      { stopId: 'byoin', minutes: 22 },
-      { stopId: 'terminal', minutes: 30 },
+      { stopId: 'haona', minutes: 5 },
+      { stopId: 'toshokan', minutes: 7 },
+      { stopId: 'daini-namachiki', minutes: 9 },
+      { stopId: 'yanagi', minutes: 14 },
+      { stopId: 'ion', minutes: 20 },
+      { stopId: 'koko-higashi', minutes: 25 },
+      { stopId: 'hakubutsukan', minutes: 26 },
+      { stopId: 'bg', minutes: 27 },
+      { stopId: 'nakaku', minutes: 29 },
+      { stopId: 'byoin', minutes: 31 },
+      { stopId: 'jujiro', minutes: 33 },
+      { stopId: 'kanko', minutes: 37 },
+      { stopId: 'shiro-jujiro', minutes: 34 },
+      { stopId: 'yaku-kita', minutes: 36 },
+      { stopId: 'kaikan', minutes: 38 },
+      { stopId: 'miyazato', minutes: 42 },
+      { stopId: 'terminal', minutes: 46 },
     ],
-    weekday: makeTimes(7, 18, 40),
-    holiday: makeTimes(8, 17, 60),
+    timetable: [
+      ['7:30', '9:10', '10:10', '12:40', '13:40', '15:40', '16:40', '18:40'],
+      ['7:35', '9:15', '10:15', '12:45', '13:45', '15:45', '16:45', '18:45'],
+      ['7:37', '9:17', '10:17', '12:40', '13:40', '15:47', '16:47', '18:47'],
+      ['7:39', '9:19', '10:19', '12:49', '13:49', '15:49', '16:49', '18:49'],
+      ['7:44', '9:24', '10:24', '12:54', '13:54', '15:54', '16:54', '18:54'],
+      ['7:50', '9:30', '10:30', '13:00', '14:00', '16:00', '17:00', '19:00'],
+      ['7:55', '9:35', '10:35', '13:05', '14:05', '16:05', '17:05', '19:05'],
+      ['7:56', '9:36', '10:36', '13:06', '14:06', '16:06', '17:06', '19:06'],
+      ['7:57', '9:37', '10:37', '13:07', '14:07', '16:07', '17:07', '19:07'],
+      ['7:59', '9:39', '10:39', '13:09', '14:09', '16:09', '17:09', '19:09'],
+      ['8:01', '9:41', '10:41', '13:11', '14:11', '16:11', '17:11', '19:11'],
+      ['8:03', '9:43', '10:43', '13:13', '14:13', '16:13', '17:13', '19:13'],
+      ['9:47', '10:47', '13:17', '14:17', '16:17'],
+      ['8:04', '9:50', '10:50', '13:20', '14:20', '16:20', '17:14', '19:14'],
+      ['8:06', '9:52', '10:52', '13:22', '14:22', '16:22', '17:16', '19:16'],
+      ['8:08', '9:54', '10:54', '13:24', '14:24', '16:24', '17:18', '19:18'],
+      ['8:12', '9:58', '10:58', '13:28', '14:28', '16:28', '17:22', '19:22'],
+      ['8:16', '10:02', '11:02', '13:32', '14:32', '16:32', '17:26', '19:26'],
+    ],
+    weekday: ['7:30', '9:10', '10:10', '12:40', '13:40', '15:40', '16:40', '18:40'],
+    holiday: ['7:30', '9:10', '10:10', '12:40', '13:40', '15:40', '16:40', '18:40'],
     spots: [
       { name: '21世紀の森公園', text: '海のそばの広い公園。ビーチや野球場があります。', stopId: 'mori' },
       { name: '名護城公園', text: '桜の名所。展望台から名護のまちを見わたせます。', stopId: 'nangusuku' },
