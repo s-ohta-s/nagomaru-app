@@ -47,6 +47,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const [day, setDay] = useState<'weekday' | 'holiday'>('weekday');
   const [stopIdx, setStopIdx] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [tripIdx, setTripIdx] = useState(0);
   const times = day === 'weekday' ? route.weekday : route.holiday;
 
   const uniqueStops = route.stops.filter(
@@ -62,6 +63,16 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
     : times.length;
   const columns = Array.from({ length: stopCount }, (_, i) => stopTimes[i] ?? '');
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
+  const activeTrip = Math.min(tripIdx, columns.length - 1);
+  const tripStopTime = (pos: number) => {
+    if (!route.timetable) {
+      const add = route.stops[pos]?.minutes ?? 0;
+      const [h, m] = times[activeTrip]?.split(':').map(Number) ?? [0, 0];
+      const total = h * 60 + m + add;
+      return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+    }
+    return route.timetable[pos]?.[activeTrip] ?? '';
+  };
 
   return (
     <div className="inner-screen route-screen">
@@ -109,10 +120,16 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
             })}
           </div>
         </div>
-        <p className="route-caption">{selectedStopName} 発車時刻</p>
+        <p className="route-caption">{selectedStopName} 発車時刻（便を選べます）</p>
         <div className="time-chips">
           {columns.map((time, i) => (
-            <span key={i} className={time ? '' : 'no-stop'}>{time || '—'}</span>
+            <button
+              key={i}
+              className={`${i === activeTrip ? 'active' : ''}${time ? '' : ' no-stop'}`}
+              onClick={() => setTripIdx(i)}
+            >
+              {time || '—'}
+            </button>
           ))}
         </div>
         {route.timetable
@@ -122,14 +139,20 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
 
       <section className="route-section">
         <h3><MapPin size={20} /> バス停</h3>
+        {route.timetable && <p className="stop-line-note">{columns[activeTrip] || '—'} 発のバスが各バス停に到着する時刻</p>}
         <ol className="stop-line" style={{ '--line-color': route.color } as CSSProperties}>
-          {route.stops.map((item, index) => (
-            <li key={`${item.stopId}-${index}`}>
-              <i />
-              <b>{stopById(item.stopId)?.name}</b>
-              <span>{item.minutes === 0 ? '始発' : `約${item.minutes}分`}</span>
-            </li>
-          ))}
+          {route.stops.map((item, index) => {
+            const time = tripStopTime(index);
+            return (
+              <li key={`${item.stopId}-${index}`}>
+                <i />
+                <b>{stopById(item.stopId)?.name}</b>
+                <span className={time ? 'stop-time' : 'stop-time--none'}>
+                  {route.timetable ? (time || '—') : item.minutes === 0 ? '始発' : `約${item.minutes}分`}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </section>
 

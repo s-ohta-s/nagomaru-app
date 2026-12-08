@@ -51,6 +51,9 @@ html, body, #root { height: 100%; }
 .stop-line li i { position: absolute; left: 2px; top: 50%; width: 17px; height: 17px; margin-top: -8.500px; border: 4px solid var(--line-color, #276bb2); border-radius: 50%; background: #fff; }
 .stop-line li b { flex: 1; font-weight: 700; }
 .stop-line li span { color: #6b8ba2; font-size: 12px; }
+.stop-line-note { margin: 0 0 8px; color: #4f7da6; font-size: 12px; font-weight: 700; }
+.stop-line li .stop-time { color: #17477e; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stop-line li .stop-time--none { color: #b6c8d6; font-weight: 700; }
 .stop-line li button { padding: 6px 0; color: #17477e; background: transparent; font-size: 15px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: #b7d7ec; text-underline-offset: 4px; }
 
 /* ---------- アンケート ---------- */
@@ -152,8 +155,10 @@ html, body, #root { height: 100%; }
 .stop-picker-list button.active { border-color: transparent; color: #fff; }
 .route-caption { margin: 0 0 8px; color: #4f7da6; font-size: 12px; font-weight: 700; }
 .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-.time-chips span { padding: 7px 0; border-radius: 10px; color: #17477e; background: #e6f3fb; font-size: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-.time-chips span.no-stop { color: #b6c8d6; background: #f2f7fa; }
+.time-chips button { padding: 7px 0; border-radius: 10px; color: #17477e; background: #e6f3fb; font-size: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; transition: background .2s, color .2s, box-shadow .2s; }
+.time-chips button.active { color: #fff; background: #1f4f8c; box-shadow: 0 2px 5px rgba(23,71,126,.25); }
+.time-chips button.no-stop { color: #b6c8d6; background: #f2f7fa; }
+.time-chips button.no-stop.active { color: #8fa8bb; background: #f2f7fa; box-shadow: inset 0 0 0 2px #c3d5e2; }
 .route-sample-note { margin: 10px 0 0; color: #7f9db5; font-size: 11px; }
 .spot-list { display: grid; gap: 9px; }
 .spot-card { padding: 11px 13px; border-radius: 14px; color: #17477e; background: #eef8fc; }
