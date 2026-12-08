@@ -57,6 +57,10 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const stopTimes = route.timetable
     ? route.timetable[selectedPos] ?? []
     : times.map((time) => shiftTime(time, selectedStop.minutes));
+  const stopCount = route.timetable
+    ? Math.max(...route.timetable.map((row) => row.length))
+    : times.length;
+  const columns = Array.from({ length: stopCount }, (_, i) => stopTimes[i] ?? '');
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
 
   return (
@@ -107,7 +111,9 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
         </div>
         <p className="route-caption">{selectedStopName} 発車時刻</p>
         <div className="time-chips">
-          {stopTimes.map((time) => <span key={time}>{time}</span>)}
+          {columns.map((time, i) => (
+            <span key={i} className={time ? '' : 'no-stop'}>{time || '—'}</span>
+          ))}
         </div>
         {route.timetable
           ? null

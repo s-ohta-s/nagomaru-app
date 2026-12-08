@@ -153,6 +153,7 @@ html, body, #root { height: 100%; }
 .route-caption { margin: 0 0 8px; color: #4f7da6; font-size: 12px; font-weight: 700; }
 .time-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .time-chips span { padding: 7px 0; border-radius: 10px; color: #17477e; background: #e6f3fb; font-size: 14px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.time-chips span.no-stop { color: #b6c8d6; background: #f2f7fa; }
 .route-sample-note { margin: 10px 0 0; color: #7f9db5; font-size: 11px; }
 .spot-list { display: grid; gap: 9px; }
 .spot-card { padding: 11px 13px; border-radius: 14px; color: #17477e; background: #eef8fc; }
