@@ -52,7 +52,11 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const times = day === 'weekday' ? route.weekday : route.holiday;
   const isLeft = route.id === 'junkan' && dir === 'left';
   const activeStops = isLeft && route.leftStops ? route.leftStops : route.stops;
-  const activeTimetable = isLeft ? route.leftTimetable : route.timetable;
+  const activeTimetable = isLeft
+    ? route.leftTimetable
+    : route.weekdayTimetable && route.holidayTimetable
+      ? (day === 'weekday' ? route.weekdayTimetable : route.holidayTimetable)
+      : route.timetable;
 
   const uniqueStops = activeStops.filter(
     (item, index) => activeStops.findIndex((other) => other.stopId === item.stopId) === index,
@@ -71,6 +75,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
     ? Math.max(...activeTimetable.map((row) => row.length))
     : times.length;
   const columns = Array.from({ length: stopCount }, (_, i) => stopTimes[i] ?? '');
+  const hasRealTimes = activeTimetable !== undefined;
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
   const activeTrip = Math.min(tripIdx, columns.length - 1);
   const tripStopTime = (pos: number) => {
@@ -147,6 +152,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
             </button>
           ))}
         </div>
+        {!hasRealTimes && <p className="route-sample-note">※ 時刻はデモ用のサンプルです</p>}
       </section>
 
       <section className="route-section">
@@ -159,7 +165,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
               <li key={`${item.stopId}-${index}`}>
                 <i />
                 <b>{stopById(item.stopId)?.name}</b>
-                <span className={time ? 'stop-time' : 'stop-time--none'}>
+                <span className={time || !activeTimetable ? 'stop-time' : 'stop-time--none'}>
                   {activeTimetable ? (time || '—') : item.minutes === 0 ? '始発' : `約${item.minutes}分`}
                 </span>
               </li>
