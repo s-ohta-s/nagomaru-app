@@ -51,7 +51,11 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const [dir, setDir] = useState<'right' | 'left'>('right');
   const times = day === 'weekday' ? route.weekday : route.holiday;
   const isLeft = route.id === 'junkan' && dir === 'left';
-  const activeStops = isLeft && route.leftStops ? route.leftStops : route.stops;
+  const activeStops = isLeft && route.leftStops
+    ? route.leftStops
+    : day === 'holiday' && route.returnStops && route.holidayTimetable
+      ? route.returnStops
+      : route.stops;
   const activeTimetable = isLeft
     ? route.leftTimetable
     : route.weekdayTimetable && route.holidayTimetable
@@ -78,6 +82,12 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const hasRealTimes = activeTimetable !== undefined;
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
   const activeTrip = Math.min(tripIdx, columns.length - 1);
+  const returnStopPos = (stopId: string) => {
+    if (!route.returnStops) return -1;
+    const first = route.returnStops.findIndex((item) => item.stopId === stopId);
+    const last = route.returnStops.findLastIndex((item) => item.stopId === stopId);
+    return activeTrip <= Math.floor(columns.length / 2) ? first : last;
+  };
   const tripStopTime = (pos: number) => {
     const add = activeStops[pos]?.minutes ?? 0;
     if (!activeTimetable) {
