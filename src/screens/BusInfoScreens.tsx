@@ -48,30 +48,34 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const [stopIdx, setStopIdx] = useState(0);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tripIdx, setTripIdx] = useState(0);
+  const [dir, setDir] = useState<'right' | 'left'>('right');
   const times = day === 'weekday' ? route.weekday : route.holiday;
+  const isLeft = route.id === 'junkan' && dir === 'left';
+  const activeStops = isLeft && route.leftStops ? route.leftStops : route.stops;
+  const activeTimetable = isLeft ? undefined : route.timetable;
 
-  const uniqueStops = route.stops.filter(
-    (item, index) => route.stops.findIndex((other) => other.stopId === item.stopId) === index,
+  const uniqueStops = activeStops.filter(
+    (item, index) => activeStops.findIndex((other) => other.stopId === item.stopId) === index,
   );
   const selectedStop = uniqueStops[Math.min(stopIdx, uniqueStops.length - 1)];
-  const selectedPos = route.stops.findIndex((item) => item.stopId === selectedStop.stopId);
-  const stopTimes = route.timetable
-    ? route.timetable[selectedPos] ?? []
+  const selectedPos = activeStops.findIndex((item) => item.stopId === selectedStop.stopId);
+  const stopTimes = activeTimetable
+    ? activeTimetable[selectedPos] ?? []
     : times.map((time) => shiftTime(time, selectedStop.minutes));
-  const stopCount = route.timetable
-    ? Math.max(...route.timetable.map((row) => row.length))
+  const stopCount = activeTimetable
+    ? Math.max(...activeTimetable.map((row) => row.length))
     : times.length;
   const columns = Array.from({ length: stopCount }, (_, i) => stopTimes[i] ?? '');
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
   const activeTrip = Math.min(tripIdx, columns.length - 1);
   const tripStopTime = (pos: number) => {
-    if (!route.timetable) {
-      const add = route.stops[pos]?.minutes ?? 0;
+    const add = activeStops[pos]?.minutes ?? 0;
+    if (!activeTimetable) {
       const [h, m] = times[activeTrip]?.split(':').map(Number) ?? [0, 0];
       const total = h * 60 + m + add;
       return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
     }
-    return route.timetable[pos]?.[activeTrip] ?? '';
+    return activeTimetable[pos]?.[activeTrip] ?? '';
   };
 
   return (
@@ -84,6 +88,12 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
 
       <section className="route-section">
         <h3><Clock size={20} /> 時刻表</h3>
+        {route.id === 'junkan' && (
+          <div className="segmented dir-segmented">
+            <button className={dir === 'right' ? 'active' : ''} onClick={() => { setDir('right'); setStopIdx(0); setTripIdx(0); }}>右回り</button>
+            <button className={dir === 'left' ? 'active' : ''} onClick={() => { setDir('left'); setStopIdx(0); setTripIdx(0); }}>左回り</button>
+          </div>
+        )}
         <div className="segmented">
           <button className={day === 'weekday' ? 'active' : ''} onClick={() => setDay('weekday')}>平日</button>
           <button className={day === 'holiday' ? 'active' : ''} onClick={() => setDay('holiday')}>土日・祝日</button>
@@ -132,6 +142,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
             </button>
           ))}
         </div>
+        {isLeft && <p className="route-sample-note">※ 左回りの時刻は推定値です</p>}
         {route.timetable
           ? null
           : <p className="route-sample-note">※ 時刻はデモ用のサンプルです</p>}
@@ -139,16 +150,16 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
 
       <section className="route-section">
         <h3><MapPin size={20} /> バス停</h3>
-        {route.timetable && <p className="stop-line-note">{columns[activeTrip] || '—'} 発のバスが各バス停に到着する時刻</p>}
+        {activeTimetable && <p className="stop-line-note">{columns[activeTrip] || '—'} 発のバスが各バス停に到着する時刻</p>}
         <ol className="stop-line" style={{ '--line-color': route.color } as CSSProperties}>
-          {route.stops.map((item, index) => {
+          {activeStops.map((item, index) => {
             const time = tripStopTime(index);
             return (
               <li key={`${item.stopId}-${index}`}>
                 <i />
                 <b>{stopById(item.stopId)?.name}</b>
                 <span className={time ? 'stop-time' : 'stop-time--none'}>
-                  {route.timetable ? (time || '—') : item.minutes === 0 ? '始発' : `約${item.minutes}分`}
+                  {activeTimetable ? (time || '—') : item.minutes === 0 ? '始発' : `約${item.minutes}分`}
                 </span>
               </li>
             );

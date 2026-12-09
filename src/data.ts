@@ -121,6 +121,8 @@ export type Route = {
   stops: { stopId: string; minutes: number }[];
   /** 各バス停の発車時刻の実ダイヤ（stops と同じ順）。無い路線は始発時刻からの計算値を出す */
   timetable?: string[][];
+  /** 反対回りのバス停順（循環線用）。時刻は始発時刻からの推定値 */
+  leftStops?: { stopId: string; minutes: number }[];
   weekday: string[];
   holiday: string[];
   spots: Spot[];
@@ -182,6 +184,26 @@ export const routes: Route[] = [
       ['8:08', '9:54', '10:54', '13:24', '14:24', '16:24', '17:18', '19:18'],
       ['8:12', '9:58', '10:58', '13:28', '14:28', '16:28', '17:22', '19:22'],
       ['8:16', '10:02', '11:02', '13:32', '14:32', '16:32', '17:26', '19:26'],
+    ],
+    leftStops: [
+      { stopId: 'terminal', minutes: 0 },
+      { stopId: 'miyazato', minutes: 4 },
+      { stopId: 'kaikan', minutes: 8 },
+      { stopId: 'yaku-kita', minutes: 10 },
+      { stopId: 'shiro-jujiro', minutes: 12 },
+      { stopId: 'kanko', minutes: 15 },
+      { stopId: 'jujiro', minutes: 17 },
+      { stopId: 'byoin', minutes: 19 },
+      { stopId: 'nakaku', minutes: 21 },
+      { stopId: 'bg', minutes: 23 },
+      { stopId: 'hakubutsukan', minutes: 24 },
+      { stopId: 'koko-higashi', minutes: 25 },
+      { stopId: 'ion', minutes: 30 },
+      { stopId: 'yanagi', minutes: 36 },
+      { stopId: 'daini-namachiki', minutes: 41 },
+      { stopId: 'toshokan', minutes: 43 },
+      { stopId: 'haona', minutes: 45 },
+      { stopId: 'terminal', minutes: 46 },
     ],
     weekday: ['7:30', '9:10', '10:10', '12:40', '13:40', '15:40', '16:40', '18:40'],
     holiday: ['7:30', '9:10', '10:10', '12:40', '13:40', '15:40', '16:40', '18:40'],
