@@ -37,6 +37,8 @@ export function BusInfoScreen({ onBack, onSelect }: ListProps) {
 
 // ---------- 路線のくわしい画面（時刻表・バス停・おすすめスポット） ----------
 
+type Direction = 'outbound' | 'return';
+
 type DetailProps = {
   routeId: RouteId;
   onBack: () => void;
@@ -49,18 +51,23 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tripIdx, setTripIdx] = useState(0);
   const [dir, setDir] = useState<'right' | 'left'>('right');
+  const [futamiWay, setFutamiWay] = useState<Direction>('outbound');
   const times = day === 'weekday' ? route.weekday : route.holiday;
   const isLeft = route.id === 'junkan' && dir === 'left';
+  const isReturn = route.id === 'futami' && futamiWay === 'return';
+  const hasDirections = route.id === 'junkan' || route.id === 'futami';
   const activeStops = isLeft && route.leftStops
     ? route.leftStops
-    : day === 'holiday' && route.returnStops && route.holidayTimetable
+    : isReturn && route.returnStops
       ? route.returnStops
       : route.stops;
   const activeTimetable = isLeft
     ? route.leftTimetable
-    : route.weekdayTimetable && route.holidayTimetable
-      ? (day === 'weekday' ? route.weekdayTimetable : route.holidayTimetable)
-      : route.timetable;
+    : isReturn
+      ? route.returnTimetable
+      : route.weekdayTimetable && route.holidayTimetable
+        ? (day === 'weekday' ? route.weekdayTimetable : route.holidayTimetable)
+        : route.timetable;
 
   const uniqueStops = activeStops.filter(
     (item, index) => activeStops.findIndex((other) => other.stopId === item.stopId) === index,
@@ -82,12 +89,6 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const hasRealTimes = activeTimetable !== undefined;
   const selectedStopName = stopById(selectedStop.stopId)?.name ?? '';
   const activeTrip = Math.min(tripIdx, columns.length - 1);
-  const returnStopPos = (stopId: string) => {
-    if (!route.returnStops) return -1;
-    const first = route.returnStops.findIndex((item) => item.stopId === stopId);
-    const last = route.returnStops.findLastIndex((item) => item.stopId === stopId);
-    return activeTrip <= Math.floor(columns.length / 2) ? first : last;
-  };
   const tripStopTime = (pos: number) => {
     const add = activeStops[pos]?.minutes ?? 0;
     if (!activeTimetable) {
@@ -110,8 +111,14 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
         <h3><Clock size={20} /> 時刻表</h3>
         {route.id === 'junkan' && (
           <div className="segmented dir-segmented">
-            <button className={dir === 'right' ? 'active' : ''} onClick={() => { setDir('right'); setStopIdx(0); setTripIdx(0); }}>右回り</button>
-            <button className={dir === 'left' ? 'active' : ''} onClick={() => { setDir('left'); setStopIdx(0); setTripIdx(0); }}>左回り</button>
+            <button className={dir === 'right' ? 'active' : ''} onClick={() => pickDirection(() => setDir('right'))}>右回り</button>
+            <button className={dir === 'left' ? 'active' : ''} onClick={() => pickDirection(() => setDir('left'))}>左回り</button>
+          </div>
+        )}
+        {route.id === 'futami' && (
+          <div className="segmented dir-segmented">
+            <button className={futamiWay === 'outbound' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('outbound'))}>天仁屋行き</button>
+            <button className={futamiWay === 'return' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('return'))}>名護バスターミナル行き</button>
           </div>
         )}
         <div className="segmented">

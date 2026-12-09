@@ -165,11 +165,11 @@ export type Route = {
   /** 反対回りの実ダイヤ（循環線左回り用）。stops と同じ順で、空欄は不停車 */
   leftStops?: { stopId: string; minutes: number }[];
   leftTimetable?: string[][];
-  /** 平日・土日祝でダイヤが違う路線用。空欄は不停車 */
+  /** 平日の往路（名護バスターミナル発）実ダイヤ。空欄は不停車 */
   weekdayTimetable?: string[][];
-  holidayTimetable?: string[][];
-  /** 土日祝だけ反対方向に向かう路線用の、その方向のバス停順 */
+  /** 復路方向のバス停順と実ダイヤ */
   returnStops?: { stopId: string; minutes: number }[];
+  returnTimetable?: string[][];
   weekday: string[];
   holiday: string[];
   spots: Spot[];
@@ -460,7 +460,7 @@ export const routes: Route[] = [
       { stopId: 'miyazato-3', minutes: 87 },
       { stopId: 'terminal', minutes: 89 },
     ],
-    holidayTimetable: [
+    returnTimetable: [
       ['6:55', '10:50', '16:05', '20:25'],
       ['6:56', '10:51', '16:06', '20:26'],
       ['6:58', '10:53', '16:08', '20:28'],
