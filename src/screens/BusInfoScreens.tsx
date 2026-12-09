@@ -52,13 +52,18 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const times = day === 'weekday' ? route.weekday : route.holiday;
   const isLeft = route.id === 'junkan' && dir === 'left';
   const activeStops = isLeft && route.leftStops ? route.leftStops : route.stops;
-  const activeTimetable = isLeft ? undefined : route.timetable;
+  const activeTimetable = isLeft ? route.leftTimetable : route.timetable;
 
   const uniqueStops = activeStops.filter(
     (item, index) => activeStops.findIndex((other) => other.stopId === item.stopId) === index,
   );
   const selectedStop = uniqueStops[Math.min(stopIdx, uniqueStops.length - 1)];
   const selectedPos = activeStops.findIndex((item) => item.stopId === selectedStop.stopId);
+  const shiftTime = (time: string, add: number) => {
+    const [h, m] = time.split(':').map(Number);
+    const total = h * 60 + m + add;
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  };
   const stopTimes = activeTimetable
     ? activeTimetable[selectedPos] ?? []
     : times.map((time) => shiftTime(time, selectedStop.minutes));
@@ -142,10 +147,6 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
             </button>
           ))}
         </div>
-        {isLeft && <p className="route-sample-note">※ 左回りの時刻は推定値です</p>}
-        {route.timetable
-          ? null
-          : <p className="route-sample-note">※ 時刻はデモ用のサンプルです</p>}
       </section>
 
       <section className="route-section">
