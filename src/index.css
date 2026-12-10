@@ -11,7 +11,7 @@ button { font: inherit; border: 0; cursor: pointer; }
 .app-shell { min-height: 100vh; display: flex; justify-content: center; background: #d9effb; }
 .phone-frame { width: min(100%, 460px); min-height: 100vh; padding: 12px; background: #c8e9f9; }
 .app-screen { position: relative; min-height: 100vh; overflow: hidden; padding-bottom: 92px; border: 3px solid #87bde3; border-radius: 33px; background: linear-gradient(180deg, #9bd7f5 0%, #d9f0fb 53%, #b7dff3 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-.sky-scene { position: absolute; inset: 0 0 auto; height: 555px; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, rgba(135,205,242,.1), rgba(173,222,239,.18)), url('/なごまるホームページ_(2).png') center bottom / cover no-repeat; }
+.sky-scene { position: absolute; inset: 0 0 auto; height: 760px; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, rgba(135,205,242,.1), rgba(173,222,239,.18)), url('/なごまるホームページ_(2).png') center bottom / cover no-repeat; }
 .mountain { display: none; }.mountain-far, .mountain-near { display: none; }
 .castle { display: none; }
 .tree { display: none; }.tree-one, .tree-two { display: none; }
