@@ -11,13 +11,7 @@ button { font: inherit; border: 0; cursor: pointer; }
 .app-shell { min-height: 100vh; display: flex; justify-content: center; background: #d9effb; }
 .phone-frame { width: min(100%, 460px); min-height: 100vh; padding: 12px; background: #c8e9f9; }
 .app-screen { position: relative; min-height: 100vh; overflow: hidden; padding-bottom: 92px; border: 3px solid #87bde3; border-radius: 33px; background: linear-gradient(180deg, #9bd7f5 0%, #d9f0fb 53%, #b7dff3 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-.sky-scene { position: absolute; inset: 0 0 auto; height: 555px; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, rgba(135,205,242,.1), rgba(173,222,239,.18)), url('/nago-scenery.webp') center bottom / cover no-repeat; }
-.sun-glow { position: absolute; width: 310px; height: 310px; left: 50%; top: 42px; transform: translateX(-50%); background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); }
-.cloud { position: absolute; background: rgba(255,255,255,.76); border-radius: 999px; filter: blur(.2px); }
-.cloud::before, .cloud::after { content: ''; position: absolute; background: inherit; border-radius: 50%; }
-.cloud-one { left: -56px; top: 112px; width: 185px; height: 29px; }.cloud-one::before { width: 84px; height: 84px; left: 28px; bottom: -8px; }.cloud-one::after { width: 61px; height: 61px; right: 18px; bottom: 0; }
-.cloud-two { right: -61px; top: 268px; width: 170px; height: 27px; opacity: .8; }.cloud-two::before { width: 70px; height: 70px; left: 27px; bottom: -5px; }.cloud-two::after { width: 54px; height: 54px; right: 16px; bottom: 0; }
-.cloud-three { left: 16px; top: 408px; width: 130px; height: 17px; opacity: .45; }
+.sky-scene { position: absolute; inset: 0 0 auto; height: 555px; overflow: hidden; pointer-events: none; background: linear-gradient(180deg, rgba(135,205,242,.1), rgba(173,222,239,.18)), url('/なごまるホームページ_(2).png') center bottom / cover no-repeat; }
 .mountain { display: none; }.mountain-far, .mountain-near { display: none; }
 .castle { display: none; }
 .tree { display: none; }.tree-one, .tree-two { display: none; }

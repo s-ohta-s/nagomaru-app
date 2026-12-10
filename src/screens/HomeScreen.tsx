@@ -11,12 +11,7 @@ type Props = {
 export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props) {
   return (
     <div className="home-wrap">
-      <div className="sky-scene">
-        <div className="sun-glow" />
-        <div className="cloud cloud-one" />
-        <div className="cloud cloud-two" />
-        <div className="cloud cloud-three" />
-      </div>
+      <div className="sky-scene" />
       <header className="topbar">
         <span className="status-time">9:41</span>
         <button className="icon-button notification-button" onClick={onNotifications} aria-label="通知を見る">
