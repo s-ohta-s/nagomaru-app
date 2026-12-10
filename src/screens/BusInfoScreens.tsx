@@ -56,7 +56,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const [query, setQuery] = useState('');
   const times = day === 'weekday' ? route.weekday : route.holiday;
   const isLeft = route.id === 'junkan' && dir === 'left';
-  const isReturn = route.id === 'futami' && futamiWay === 'return';
+  const isReturn = (route.id === 'futami' || route.id === 'haneji') && futamiWay === 'return';
   const hasDirections = route.id === 'junkan' || route.id === 'futami';
   const activeStops = isLeft && route.leftStops
     ? route.leftStops
@@ -128,10 +128,10 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
             <button className={dir === 'left' ? 'active' : ''} onClick={() => pickDirection(() => setDir('left'))}>左回り</button>
           </div>
         )}
-        {route.id === 'futami' && (
+        {(route.id === 'futami' || route.id === 'haneji') && (
           <div className="segmented dir-segmented">
-            <button className={futamiWay === 'outbound' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('outbound'))}>天仁屋行き</button>
-            <button className={futamiWay === 'return' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('return'))}>名護バスター<br />ミナル行き</button>
+            <button className={futamiWay === 'outbound' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('outbound'))}>{route.id === 'haneji' ? '運天原行き' : '天仁屋行き'}</button>
+            <button className={futamiWay === 'return' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('return'))}>{route.id === 'haneji' ? '名護バスターミナル行き' : <>名護バスター<br />ミナル行き</>}</button>
           </div>
         )}
         <div className="segmented">
