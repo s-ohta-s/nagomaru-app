@@ -65,7 +65,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const activeTimetable = isLeft
     ? route.leftTimetable
     : isReturn
-      ? route.returnTimetable
+      ? (day === 'holiday' && route.returnHolidayTimetable ? route.returnHolidayTimetable : route.returnTimetable)
       : route.weekdayTimetable && route.holidayTimetable
         ? (day === 'weekday' ? route.weekdayTimetable : route.holidayTimetable)
         : route.timetable;
