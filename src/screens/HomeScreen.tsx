@@ -1,5 +1,4 @@
 import { Bell, Bus, ChevronRight, ClipboardCheck, QrCode } from 'lucide-react';
-import { Flower } from '../components';
 
 type Props = {
   onNotifications: () => void;
@@ -23,7 +22,6 @@ export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props
         <h1>なごまる</h1>
         <p className="tagline">〜バスに乗って、もっと楽しく〜</p>
       </div>
-      <Flower />
       <section className="hero-lower">
         <div className="speech-bubble">
           <span>今日もバスで</span>
@@ -37,24 +35,31 @@ export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props
         </div>
       </section>
       <section className="quick-actions" aria-label="主要メニュー">
-        <button className="action-card" onClick={onSurvey}>
-          <span className="action-icon"><ClipboardCheck size={31} /></span>
-          <span className="action-label"><b>アンケート</b></span>
-          <ChevronRight size={20} className="action-arrow" />
-        </button>
-        <button className="action-card" onClick={onQr}>
-          <span className="action-icon"><QrCode size={31} /></span>
-          <span className="action-label"><b>QRを読み込む</b></span>
-          <ChevronRight size={20} className="action-arrow" />
-        </button>
-        <button className="action-card" onClick={onBusInfo}>
-          <span className="action-icon"><Bus size={31} /></span>
-          <span className="action-label"><b>なごまるバス情報</b></span>
-          <ChevronRight size={20} className="action-arrow" />
-        </button>
+        <div className="action-row">
+          <img className="action-flower" src="/hibiscus-f19ca6.webp" alt="" aria-hidden="true" />
+          <button className="action-card" onClick={onSurvey}>
+            <span className="action-icon"><ClipboardCheck size={31} /></span>
+            <span className="action-label"><b>アンケート</b></span>
+            <ChevronRight size={20} className="action-arrow" />
+          </button>
+        </div>
+        <div className="action-row">
+          <img className="action-flower" src="/hibiscus-f19ca6.webp" alt="" aria-hidden="true" />
+          <button className="action-card" onClick={onQr}>
+            <span className="action-icon"><QrCode size={31} /></span>
+            <span className="action-label"><b>QRを読み込む</b></span>
+            <ChevronRight size={20} className="action-arrow" />
+          </button>
+        </div>
+        <div className="action-row">
+          <img className="action-flower" src="/hibiscus-f19ca6.webp" alt="" aria-hidden="true" />
+          <button className="action-card" onClick={onBusInfo}>
+            <span className="action-icon"><Bus size={31} /></span>
+            <span className="action-label"><b>なごまるバス情報</b></span>
+            <ChevronRight size={20} className="action-arrow" />
+          </button>
+        </div>
       </section>
-      <div className="home-flower flower-left"><Flower /></div>
-      <div className="home-flower flower-right"><Flower /></div>
     </div>
   );
 }

@@ -2,10 +2,6 @@ import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { ChevronLeft, X } from 'lucide-react';
 import type { Stamp } from './data';
 
-export function Flower() {
-  return <img className="flower-image" src="/hibiscus-f19ca6.webp" alt="" aria-hidden="true" />;
-}
-
 type HeaderProps = {
   title: ReactNode;
   onBack?: () => void;
