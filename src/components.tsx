@@ -22,7 +22,7 @@ export function ScreenHeader({ title, onBack, right, className = '' }: HeaderPro
           <ChevronLeft size={26} strokeWidth={2.6} />
         </button>
       ) : (
-        <span className="status-time">9:41</span>
+        <span className="header-spacer" />
       )}
       <h2>{title}</h2>
       {right ?? <span className="header-spacer" />}

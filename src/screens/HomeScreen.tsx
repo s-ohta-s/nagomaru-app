@@ -13,7 +13,6 @@ export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props
     <div className="home-wrap">
       <div className="sky-scene" />
       <header className="topbar">
-        <span className="status-time">9:41</span>
         <button className="icon-button notification-button" onClick={onNotifications} aria-label="通知を見る">
           <Bell size={21} strokeWidth={2.3} />
           <span className="notification-dot" />
