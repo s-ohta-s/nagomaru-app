@@ -98,6 +98,12 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
     }
     return activeTimetable[pos]?.[activeTrip] ?? '';
   };
+  const pickDirection = (next: () => void) => {
+    next();
+    setStopIdx(0);
+    setTripIdx(0);
+    setPickerOpen(false);
+  };
 
   return (
     <div className="inner-screen route-screen">
@@ -118,7 +124,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
         {route.id === 'futami' && (
           <div className="segmented dir-segmented">
             <button className={futamiWay === 'outbound' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('outbound'))}>天仁屋行き</button>
-            <button className={futamiWay === 'return' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('return'))}>名護バスターミナル行き</button>
+            <button className={futamiWay === 'return' ? 'active' : ''} onClick={() => pickDirection(() => setFutamiWay('return'))}>名護バスター<br />ミナル行き</button>
           </div>
         )}
         <div className="segmented">
