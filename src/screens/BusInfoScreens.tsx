@@ -84,7 +84,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
     ? activeTimetable[selectedPos] ?? []
     : times.map((time) => shiftTime(time, selectedStop.minutes));
   const stopCount = activeTimetable
-    ? Math.max(...activeTimetable.map((row) => row.length))
+    ? Math.max(0, ...activeTimetable.map((row) => row.length))
     : times.length;
   const columns = Array.from({ length: stopCount }, (_, i) => stopTimes[i] ?? '');
   const hasRealTimes = activeTimetable !== undefined;
@@ -228,6 +228,7 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
           ))}
         </div>
         {!hasRealTimes && <p className="route-sample-note">※ 時刻はデモ用のサンプルです</p>}
+        {hasRealTimes && stopCount === 0 && <p className="route-sample-note">※ 発車時刻は現在準備中です</p>}
       </section>
 
       <section className="route-section">
