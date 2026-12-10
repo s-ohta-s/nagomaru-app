@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Clock, MapPin, Star } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Clock, MapPin, Search, Star } from 'lucide-react';
 import { ScreenHeader } from '../components';
 import { routeById, routes, stopById, type RouteId } from '../data';
 
@@ -52,6 +52,8 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
   const [tripIdx, setTripIdx] = useState(0);
   const [dir, setDir] = useState<'right' | 'left'>('right');
   const [futamiWay, setFutamiWay] = useState<Direction>('outbound');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const times = day === 'weekday' ? route.weekday : route.holiday;
   const isLeft = route.id === 'junkan' && dir === 'left';
   const isReturn = route.id === 'futami' && futamiWay === 'return';
@@ -104,6 +106,11 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
     setTripIdx(0);
     setPickerOpen(false);
   };
+  const queryResults = query.trim()
+    ? uniqueStops
+        .map((item, index) => ({ item, index, name: stopById(item.stopId)?.name ?? '' }))
+        .filter((entry) => entry.name.includes(query.trim()))
+    : [];
 
   return (
     <div className="inner-screen route-screen">
@@ -131,38 +138,84 @@ export function RouteDetailScreen({ routeId, onBack }: DetailProps) {
           <button className={day === 'weekday' ? 'active' : ''} onClick={() => setDay('weekday')}>平日</button>
           <button className={day === 'holiday' ? 'active' : ''} onClick={() => setDay('holiday')}>土日・祝日</button>
         </div>
-        <div className={`stop-picker${pickerOpen ? ' open' : ''}`}>
-          <button
-            className="stop-picker-toggle"
-            aria-expanded={pickerOpen}
-            style={{ background: route.color }}
-            onClick={() => setPickerOpen((open) => !open)}
-          >
-            <MapPin size={14} />
-            <span>{selectedStopName}</span>
-            <ChevronDown size={16} className="stop-picker-caret" />
-          </button>
-          <div className="stop-picker-list" role="tablist" aria-label="停車地を選択">
-            {uniqueStops.map((item, index) => {
-              const isActive = index === Math.min(stopIdx, uniqueStops.length - 1);
-              return (
-                <button
-                  key={item.stopId}
-                  role="tab"
-                  aria-selected={isActive}
-                  className={isActive ? 'active' : ''}
-                  style={isActive ? { background: route.color } : undefined}
-                  onClick={() => {
-                    setStopIdx(index);
-                    setPickerOpen(false);
-                  }}
-                >
-                  {stopById(item.stopId)?.name}
-                </button>
-              );
-            })}
+        <div className="stop-picker-row">
+          <div className={`stop-picker${pickerOpen ? ' open' : ''}`}>
+            <button
+              className="stop-picker-toggle"
+              aria-expanded={pickerOpen}
+              style={{ background: route.color }}
+              onClick={() => setPickerOpen((open) => !open)}
+            >
+              <MapPin size={14} />
+              <span>{selectedStopName}</span>
+              <ChevronDown size={16} className="stop-picker-caret" />
+            </button>
+            <div className="stop-picker-list" role="tablist" aria-label="停車地を選択">
+              {uniqueStops.map((item, index) => {
+                const isActive = index === Math.min(stopIdx, uniqueStops.length - 1);
+                return (
+                  <button
+                    key={item.stopId}
+                    role="tab"
+                    aria-selected={isActive}
+                    className={isActive ? 'active' : ''}
+                    style={isActive ? { background: route.color } : undefined}
+                    onClick={() => {
+                      setStopIdx(index);
+                      setPickerOpen(false);
+                    }}
+                  >
+                    {stopById(item.stopId)?.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+          <button
+            className="stop-search-button"
+            aria-label="バス停を検索"
+            aria-expanded={searchOpen}
+            style={{ color: route.color }}
+            onClick={() => setSearchOpen((open) => !open)}
+          >
+            <Search size={17} />
+          </button>
         </div>
+        {searchOpen && (
+          <div className="stop-search">
+            <div className="stop-search-box">
+              <Search size={15} />
+              <input
+                type="text"
+                value={query}
+                placeholder="バス停名でさがす"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query && <button className="stop-search-clear" aria-label="けす" onClick={() => setQuery('')}>×</button>}
+            </div>
+            {query.trim() && (
+              queryResults.length > 0 ? (
+                <div className="stop-search-results">
+                  {queryResults.map(({ item, index, name }) => (
+                    <button
+                      key={item.stopId}
+                      onClick={() => {
+                        setStopIdx(index);
+                        setTripIdx(0);
+                        setQuery('');
+                        setSearchOpen(false);
+                      }}
+                    >
+                      <MapPin size={13} /> {name}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="stop-search-empty">見つかりませんでした</p>
+              )
+            )}
+          </div>
+        )}
         <p className="route-caption">{selectedStopName} 発車時刻（便を選べます）</p>
         <div className="time-chips">
           {columns.map((time, i) => (

@@ -147,7 +147,21 @@ html, body, #root { height: 100%; }
 .dir-segmented { margin-bottom: 8px; }
 .dir-segmented button { font-size: 13px; }
 .dir-segmented button br + * { font-weight: 600; }
-.stop-picker { position: relative; margin: 0 0 12px; }
+.stop-picker-row { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; }
+.stop-picker { position: relative; }
+.stop-picker-row .stop-picker { flex: 1; }
+.stop-picker-row .stop-picker-toggle { max-width: none; }
+.stop-search-button { display: grid; place-items: center; flex: 0 0 40px; height: 38px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 2px #b7d7ec; transition: background .2s; }
+.stop-search-button:active { background: #eef8fc; }
+.stop-search { position: relative; z-index: 4; margin: -6px 0 12px; }
+.stop-search-box { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 20px; color: #5b88ad; background: #eef8fc; }
+.stop-search-box input { flex: 1; min-width: 0; border: 0; color: #17477e; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; outline: none; }
+.stop-search-box input::placeholder { color: #8fb3cc; }
+.stop-search-clear { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; background: #b6c8d6; font-size: 14px; line-height: 1; }
+.stop-search-results { display: grid; margin-top: 6px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 5px 14px rgba(18,53,107,.2); }
+.stop-search-results button { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; color: #17477e; font-size: 13px; font-weight: 700; text-align: left; }
+.stop-search-results button:active { background: #eef8fc; }
+.stop-search-empty { margin: 6px 2px 0; color: #8fb3cc; font-size: 12px; font-weight: 700; }
 .stop-picker-toggle { display: flex; align-items: center; gap: 7px; width: 100%; max-width: 220px; padding: 8px 12px; border: 2px solid transparent; border-radius: 20px; color: #fff; font-size: 13px; font-weight: 700; }
 .stop-picker-toggle span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .stop-picker-caret { transition: transform .2s; }
