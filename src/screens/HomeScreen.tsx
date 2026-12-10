@@ -28,7 +28,6 @@ export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props
         <div className="speech-bubble">
           <span>今日もバスで</span>
           <strong>お出かけしよう!</strong>
-          <i />
         </div>
         <div className="bus-illustration" aria-label="なごまるバス">
           <span className="bus-shadow" />
