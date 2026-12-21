@@ -37,9 +37,9 @@ export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props
       <section className="quick-actions" aria-label="主要メニュー">
         <div className="action-row">
           <img className="action-flower" src="/hibiscus-f19ca6.webp" alt="" aria-hidden="true" />
-          <button className="action-card" onClick={onSurvey}>
-            <span className="action-icon"><ClipboardCheck size={31} /></span>
-            <span className="action-label"><b>アンケート</b></span>
+          <button className="action-card" onClick={onBusInfo}>
+            <span className="action-icon"><Bus size={31} /></span>
+            <span className="action-label"><b>なごまるバス情報</b></span>
             <ChevronRight size={20} className="action-arrow" />
           </button>
         </div>
@@ -53,9 +53,9 @@ export function HomeScreen({ onNotifications, onSurvey, onQr, onBusInfo }: Props
         </div>
         <div className="action-row">
           <img className="action-flower" src="/hibiscus-f19ca6.webp" alt="" aria-hidden="true" />
-          <button className="action-card" onClick={onBusInfo}>
-            <span className="action-icon"><Bus size={31} /></span>
-            <span className="action-label"><b>なごまるバス情報</b></span>
+          <button className="action-card" onClick={onSurvey}>
+            <span className="action-icon"><ClipboardCheck size={31} /></span>
+            <span className="action-label"><b>アンケート</b></span>
             <ChevronRight size={20} className="action-arrow" />
           </button>
         </div>
