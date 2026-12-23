@@ -114,6 +114,7 @@ export function MapScreen({ collected, notify }: Props) {
 
   const selected = selectedId ? stopById(selectedId) : undefined;
   const character = selected ? characters.find((item) => item.stopId === selected.id) : undefined;
+  const selectedRoutes = selected ? routesForStop(selected.id) : [];
   const renderStopList = (items: Route['stops'], keyPrefix: string, color: string) => (
     <ol className="stop-line" style={{ '--line-color': color } as CSSProperties}>
       {items.map((item, index) => (
@@ -151,7 +152,7 @@ export function MapScreen({ collected, notify }: Props) {
             <div>
               <b>{selected.name}</b>
               <div className="stop-card-routes">
-                {routesForStop(selected.id).map((route) => (
+                {selectedRoutes.map((route) => (
                   <span key={route.id} style={{ background: route.color }}>{route.name}</span>
                 ))}
               </div>
