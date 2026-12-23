@@ -142,6 +142,7 @@ export function MapScreen({ collected, notify }: Props) {
         {selected && (
           <div className="stop-card">
             <button className="stop-card-close" onClick={() => setSelectedId(null)} aria-label="とじる"><X size={16} /></button>
+            {selected.photo && <img className="stop-card-photo" src={selected.photo} alt={`${selected.name}のバス停の写真`} />}
             {character && (
               <img
                 className={collected.includes(character.id) ? '' : 'silhouette'}

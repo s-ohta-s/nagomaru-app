@@ -124,13 +124,15 @@ export type Stop = {
   lat: number;
   lng: number;
   routes: RouteId[];
+  /** ピンを押したときに見せるバス停の写真（ある場合のみ） */
+  photo?: string;
 };
 
 // ※ 位置は主にOpenStreetMapの実際のバス停・集落の位置をもとにしています（一部はおおよそ）。
 export const stops: Stop[] = [
   { id: 'terminal', name: '名護バスターミナル', lat: 26.596487, lng: 127.965459, routes: ['junkan', 'futami', 'haneji'] },
   { id: 'mori', name: '21世紀の森公園前', lat: 26.5876, lng: 127.9742, routes: ['junkan'] },
-  { id: 'shiyakusho', name: '名護市役所前', lat: 26.591460, lng: 127.975484, routes: ['junkan', 'futami', 'haneji'] },
+  { id: 'shiyakusho', name: '名護市役所前', lat: 26.591460, lng: 127.975484, routes: ['junkan', 'futami', 'haneji'], photo: 'https://images.pexels.com/photos/10408690/pexels-photo-10408690.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
   { id: 'jujiro', name: '名護十字路', lat: 26.5893, lng: 127.9853, routes: ['junkan', 'futami', 'haneji'] },
   { id: 'nangusuku', name: '名護城入口', lat: 26.5906, lng: 127.9897, routes: ['junkan', 'futami'] },
   { id: 'byoin', name: '県立北部病院前', lat: 26.5925, lng: 127.9860, routes: ['junkan', 'haneji', 'futami'] },
