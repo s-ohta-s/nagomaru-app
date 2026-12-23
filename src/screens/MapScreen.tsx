@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Navigation, X } from 'lucide-react';
 import { ScreenHeader } from '../components';
-import { characters, routeById, routes, stopById, stops } from '../data';
+import { characters, routes, stopById, stops, type Route } from '../data';
 
 const pinIcon = (selected: boolean) =>
   L.divIcon({
@@ -12,6 +12,18 @@ const pinIcon = (selected: boolean) =>
     iconAnchor: [17, 40],
     html: `<div class="map-pin ${selected ? 'map-pin--selected' : ''}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.400-5C20.100 6.800 19.100 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></div>`,
   });
+
+const timetableStopIds = (route: Route) => {
+  const ids = [
+    ...route.stops,
+    ...(route.leftStops ?? []),
+    ...(route.returnStops ?? []),
+  ].map((item) => item.stopId);
+  return ids.filter((id, index) => ids.indexOf(id) === index);
+};
+
+const mappedStops = stops.filter((stop) => routes.some((route) => timetableStopIds(route).includes(stop.id)));
+const routesForStop = (stopId: string) => routes.filter((route) => timetableStopIds(route).includes(stopId));
 
 type Props = {
   collected: string[];
@@ -31,13 +43,13 @@ export function MapScreen({ collected, notify }: Props) {
     if (!containerRef.current) return;
     const map = L.map(containerRef.current, { zoomControl: false });
     // すべてのバス停が画面に入るように表示します。
-    map.fitBounds(L.latLngBounds(stops.map((stop) => [stop.lat, stop.lng] as L.LatLngTuple)), { padding: [34, 34] });
+    map.fitBounds(L.latLngBounds(mappedStops.map((stop) => [stop.lat, stop.lng] as L.LatLngTuple)), { padding: [34, 34] });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
 
-    stops.forEach((stop) => {
+    mappedStops.forEach((stop) => {
       const marker = L.marker([stop.lat, stop.lng], { icon: pinIcon(false), title: stop.name }).addTo(map);
       marker.bindPopup(`<b>${stop.name}</b><span>(なごまるバス停)</span>`, {
         className: 'stop-popup',
@@ -102,6 +114,16 @@ export function MapScreen({ collected, notify }: Props) {
 
   const selected = selectedId ? stopById(selectedId) : undefined;
   const character = selected ? characters.find((item) => item.stopId === selected.id) : undefined;
+  const renderStopList = (items: Route['stops'], keyPrefix: string, color: string) => (
+    <ol className="stop-line" style={{ '--line-color': color } as CSSProperties}>
+      {items.map((item, index) => (
+        <li key={`${keyPrefix}-${item.stopId}-${index}`}>
+          <i />
+          <button onClick={() => showStop(item.stopId)}>{stopById(item.stopId)?.name}</button>
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
     <div className="map-screen">
@@ -129,10 +151,9 @@ export function MapScreen({ collected, notify }: Props) {
             <div>
               <b>{selected.name}</b>
               <div className="stop-card-routes">
-                {selected.routes.map((routeId) => {
-                  const route = routeById(routeId);
-                  return <span key={routeId} style={{ background: route.color }}>{route.name}</span>;
-                })}
+                {routesForStop(selected.id).map((route) => (
+                  <span key={route.id} style={{ background: route.color }}>{route.name}</span>
+                ))}
               </div>
               {character && (
                 <p>
@@ -152,14 +173,19 @@ export function MapScreen({ collected, notify }: Props) {
           {routes.map((route) => (
             <section className="route-map-block" key={route.id}>
               <h3 style={{ background: route.color }}>{route.name}</h3>
-              <ol className="stop-line" style={{ '--line-color': route.color } as CSSProperties}>
-                {route.stops.map((item, index) => (
-                  <li key={`${item.stopId}-${index}`}>
-                    <i />
-                    <button onClick={() => showStop(item.stopId)}>{stopById(item.stopId)?.name}</button>
-                  </li>
-                ))}
-              </ol>
+              {renderStopList(route.stops, 'outbound', route.color)}
+              {route.leftStops && (
+                <>
+                  <h4>左回り</h4>
+                  {renderStopList(route.leftStops, 'left', route.color)}
+                </>
+              )}
+              {route.returnStops && (
+                <>
+                  <h4>名護バスターミナル行き</h4>
+                  {renderStopList(route.returnStops, 'return', route.color)}
+                </>
+              )}
             </section>
           ))}
         </div>
